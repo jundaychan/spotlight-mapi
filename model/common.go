@@ -10,6 +10,9 @@ type Uint64 uint64
 
 // UnmarshalJSON implement json Unmarshal interface
 func (u64 *Uint64) UnmarshalJSON(b []byte) (err error) {
+	if len(b) == 0 {
+		return
+	}
 	if b[0] == '"' && b[len(b)-1] == '"' {
 		b = b[1 : len(b)-1]
 	}
@@ -36,6 +39,9 @@ func JSONUint64FromUint64(v uint64) JSONUint64 {
 
 // UnmarshalJSON implement json Unmarshal interface
 func (u64 *JSONUint64) UnmarshalJSON(b []byte) (err error) {
+	if len(b) == 0 {
+		return
+	}
 	if b[0] == '"' && b[len(b)-1] == '"' {
 		b = b[1 : len(b)-1]
 	}
@@ -61,6 +67,9 @@ type Int64 int64
 
 // UnmarshalJSON implement json Unmarshal interface
 func (i64 *Int64) UnmarshalJSON(b []byte) (err error) {
+	if len(b) == 0 {
+		return
+	}
 	if b[0] == '"' && b[len(b)-1] == '"' {
 		b = b[1 : len(b)-1]
 	}
@@ -86,6 +95,9 @@ func JSONInt64FromInt64(v int64) JSONInt64 {
 
 // UnmarshalJSON implement json Unmarshal interface
 func (i64 *JSONInt64) UnmarshalJSON(b []byte) (err error) {
+	if len(b) == 0 {
+		return
+	}
 	if b[0] == '"' && b[len(b)-1] == '"' {
 		b = b[1 : len(b)-1]
 	}
@@ -108,6 +120,9 @@ type Int int
 
 // UnmarshalJSON implement json Unmarshal interface
 func (i *Int) UnmarshalJSON(b []byte) (err error) {
+	if len(b) == 0 {
+		return
+	}
 	if b[0] == '"' && b[len(b)-1] == '"' {
 		b = b[1 : len(b)-1]
 	}
@@ -134,6 +149,9 @@ func JSONIntFromInt(v int) JSONInt {
 
 // UnmarshalJSON implement json Unmarshal interface
 func (i *JSONInt) UnmarshalJSON(b []byte) (err error) {
+	if len(b) == 0 {
+		return
+	}
 	if b[0] == '"' && b[len(b)-1] == '"' {
 		b = b[1 : len(b)-1]
 	}
@@ -155,13 +173,27 @@ func (i JSONInt) Value() int {
 type Float64 float64
 
 // UnmarshalJSON implement json Unmarshal interface
+//
+// 支持数字、字符串包数字（"1,234.5"）与百分比（"12.5%" → 0.125）。
+// 空串、只有 "%" 这类异常值解析为 0，不报错也不 panic。
+//
+// 历史问题（2026-10 修）：原实现有两处越界，聚光返回异常百分比时 panic（index out of range [-1]）：
+//
+//	① 剥引号后没判空就取 b[len(b)-1]：给 "" 时 len=0 → 越界
+//	② 剥百分号写成 b[0 : len(b)-2]：多减一个字节，给 "%"（剥引号后只剩一个字符）时 → 越界
+//
+// 线上后果（2026-10-09）：聚光「今天的分时」采集任务被这个 panic 整批打挂，
+// 25 个广告主里 14 个拿不到数据。② 还让正常的 "12.5%" 少解析一位（12.5 → 12），CTR 这类百分比指标偏小。
 func (f64 *Float64) UnmarshalJSON(b []byte) (err error) {
+	if len(b) == 0 {
+		return
+	}
 	if b[0] == '"' && b[len(b)-1] == '"' {
 		b = b[1 : len(b)-1]
 	}
 	var isPercent bool
-	if b[len(b)-1] == '%' {
-		b = b[0 : len(b)-2]
+	if len(b) > 0 && b[len(b)-1] == '%' {
+		b = b[0 : len(b)-1]
 		isPercent = true
 	}
 	b = bytes.ReplaceAll(b, []byte(","), []byte(""))
@@ -186,6 +218,9 @@ type Bool bool
 
 // UnmarshalJSON implement json Unmarshal interface
 func (bl *Bool) UnmarshalJSON(b []byte) (err error) {
+	if len(b) == 0 {
+		return
+	}
 	if b[0] == '"' && b[len(b)-1] == '"' {
 		b = b[1 : len(b)-1]
 	}
