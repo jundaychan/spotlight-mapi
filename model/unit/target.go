@@ -1,6 +1,8 @@
 package unit
 
 import (
+	"encoding/json"
+
 	"github.com/jundaychan/spotlight-mapi/enum"
 	"github.com/jundaychan/spotlight-mapi/model"
 )
@@ -25,10 +27,11 @@ type TargetConfig struct {
 	CrowdTarget *CrowdTarget `json:"crowd_target,omitempty"`
 	// Keywords 关键词定向["口红","化妆"]
 	Keywords []string `json:"keywords,omitempty"`
-	// Recommend 推荐定向
-	Recommend *RecommendTarget `json:"recommended,omitempty"`
-	// DandelionCrowd 蒲公英人群
-	DandelionCrowd *DandelionCrowd `json:"dandelion_crowd,omitempty"`
+	// Recommend 推荐定向（high_potential / interest_high_potential，见文档 3044）。本地没有上游样本、文档与类型对不上，原样收发，
+	// 免得哪天上游回了字符串让整页单元列表解析失败；编辑单元整份回写时也能原样带回去。
+	Recommend json.RawMessage `json:"recommended,omitempty"`
+	// DandelionCrowd 蒲公英人群（normal / customized 两组人群列表，见文档 3044）。同 Recommend：无上游样本，原样收发。
+	DandelionCrowd json.RawMessage `json:"dandelion_crowd,omitempty"`
 	// InterestKeywords 关键词兴趣定向，["口红","化妆"]
 	InterestKeywords []string `json:"interest_keywords,omitempty"`
 	// KeywordTargetPeriod 关键词时间周期，单位天，枚举包括 3，7，15，30	关键词行为定向选择时必填
@@ -37,8 +40,9 @@ type TargetConfig struct {
 	KeywordTargetAction []enum.KeywordTargetAction `json:"keyword_target_action,omitempty"`
 	// IntelligentExpansion 智能扩量0：关闭1：开启
 	IntelligentExpansion *int `json:"intelligent_expansion,omitempty"`
-	// SearchTargetCityIntent 搜索地域意图定向功能 0-关闭，1-开启（编辑单元请求，文档类型为 string）
-	SearchTargetCityIntent string `json:"search_target_city_intent,omitempty"`
+	// SearchTargetCityIntent 地域意图定向 0-居住地用户 1-居住/意图用户 2-所有用户（编辑单元请求）。
+	// 文档自相矛盾：3151 写 string、4877/4752 写 int、样例两种都有，所以原样收、原样发，不替调用方转类型。
+	SearchTargetCityIntent json.RawMessage `json:"search_target_city_intent,omitempty"`
 	// ReverseTargetCrowd 排除特定人群（编辑单元请求）
 	ReverseTargetCrowd []string `json:"reverse_target_crowd,omitempty"`
 	// HaveReverseBloggerFanTarget 是否选择反选博主粉丝人群
@@ -93,49 +97,6 @@ type CrowdPackage struct {
 	Status int `json:"status,omitempty"`
 	// DmpPermission
 	DmpPermission bool `json:"dmp_permission,omitempty"`
-}
-
-// RecommendTarget 推荐定向
-// 注意：文档 3044 把 high_potential / interest_high_potential 写成 string，此处沿用 []string（未实测到该字段）
-type RecommendTarget struct {
-	// HighPotential 高潜词包
-	HighPotential []string `json:"high_potential,omitempty"`
-	// InterestHighPotential 关键词兴趣-高潜词包
-	InterestHighPotential []string `json:"interest_high_potential,omitempty"`
-}
-
-// DandelionCrowd 蒲公英人群
-type DandelionCrowd struct {
-	// NormalDandelionCrowdList 通用蒲公英人群
-	NormalDandelionCrowdList []NormalDandelionCrowd `json:"normal_dandelion_crowd_list,omitempty"`
-	// CustomizedDandelionCrowdList 定制蒲公英人群（文档字段名即 customized_dandelion_crowd_List）
-	CustomizedDandelionCrowdList []CustomizedDandelionCrowd `json:"customized_dandelion_crowd_List,omitempty"`
-}
-
-// NormalDandelionCrowd 通用蒲公英人群
-type NormalDandelionCrowd struct {
-	// ActionType 行为类型:imp,read
-	ActionType enum.CrowdActionType `json:"action_type,omitempty"`
-	// BrandUserID 品牌用户Id
-	BrandUserID string `json:"brand_user_id,omitempty"`
-	// TimePeriod 时间周期，30，90
-	TimePeroid int `json:"time_period,omitempty"`
-}
-
-// CustomizedDandelionCrowd 定制蒲公英人群
-type CustomizedDandelionCrowd struct {
-	// ActionType 行为类型:imp,read
-	ActionType enum.CrowdActionType `json:"action_type,omitempty"`
-	// CrowdName 蒲公英定制人群包名称
-	CrowdName string `json:"crowd_name,omitempty"`
-	// NoteIDList 笔记ids
-	NoteIDList []string `json:"note_id_list,omitempty"`
-	// Channels 流量渠道：ad/nature
-	Channels []string `json:"channels,omitempty"`
-	// TimePeriod 时间周期，30，90
-	TimePeroid int `json:"time_period,omitempty"`
-	// CrowdID 蒲公英定制人群包Id
-	CrowdID uint64 `json:"crowd_id,omitempty"`
 }
 
 // LiveStreamingFanTarget 直播人群

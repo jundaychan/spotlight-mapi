@@ -107,10 +107,32 @@ func TestDataMapKeptRaw(t *testing.T) {
 	if err := json.Unmarshal([]byte(raw), &d); err != nil {
 		t.Fatal(err)
 	}
-	if d.VideoPlay5sCnt != 5 || d.IdentityCertCnt != 2 || d.OutClickSellerAddCvr7dNew != 0.125 {
+	if d.VideoPlay5sCnt == nil || *d.VideoPlay5sCnt != 5 || d.IdentityCertCnt != 2 ||
+		d.OutClickSellerAddCvr7dNew == nil || *d.OutClickSellerAddCvr7dNew != 0.125 {
 		t.Errorf("video_play_5s_cnt=%v identity_certi_cnt=%v cvr=%v", d.VideoPlay5sCnt, d.IdentityCertCnt, d.OutClickSellerAddCvr7dNew)
 	}
 	if string(d.DataMap["jdBrandActiveUserNum30d"]) != `"8"` {
 		t.Errorf("DataMap 没保留原值: %v", d.DataMap)
+	}
+}
+
+// TestReportRowMarshalStaysSlim 业务侧把整行 marshal 进库：上游没回的新指标不落 "x":0，
+// data_map 不重复存一份；上游回了的（含 0）照样落。
+func TestReportRowMarshalStaysSlim(t *testing.T) {
+	raw := `{"fee":"1","data_map":{"fee":"1","videoPlay5sCnt":"0"}}`
+	var d DataReportDTO
+	if err := json.Unmarshal([]byte(raw), &d); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := json.Marshal(d)
+	s := string(b)
+	if strings.Contains(s, "data_map") || strings.Contains(s, `"i_user_num"`) {
+		t.Errorf("序列化不该带 data_map / 上游没回的新指标: %s", s)
+	}
+	if !strings.Contains(s, `"video_play_5s_cnt":0`) {
+		t.Errorf("上游回了 0 的新指标要照样落: %s", s)
+	}
+	if len(b) > 6000 {
+		t.Errorf("单行序列化 %d 字节，新指标的零值又被写出来了", len(b))
 	}
 }

@@ -37,10 +37,10 @@ func (d *DataReportDTO) UnmarshalJSON(b []byte) error {
 	}
 	// data_map：2026-09-20 起离线/实时报表按 columns 回的指标镜像（camelCase 键）。
 	// 平铺字段目前也照样回，这里只补平铺里没有的——上游哪天只回 data_map，指标也不会静默归零。
+	var dataMap map[string]json.RawMessage
 	if dm, ok := raw["data_map"]; ok {
-		var m map[string]json.RawMessage
-		if json.Unmarshal(dm, &m) == nil {
-			for k, v := range m {
+		if json.Unmarshal(dm, &dataMap) == nil {
+			for k, v := range dataMap {
 				if sk := CamelToSnake(k); norm[sk] == nil {
 					norm[sk] = v
 				}
@@ -51,7 +51,12 @@ func (d *DataReportDTO) UnmarshalJSON(b []byte) error {
 	if err != nil {
 		return err
 	}
-	return json.Unmarshal(nb, (*plain)(d))
+	if err := json.Unmarshal(nb, (*plain)(d)); err != nil {
+		return err
+	}
+	// DataMap 不参与序列化（json:"-"）：业务侧会把整行 marshal 进库，带上它等于每行再存一份 data_map
+	d.DataMap = dataMap
+	return nil
 }
 
 // CamelToSnake 把 camelCase 指标键转成本结构体使用的 snake_case tag。
