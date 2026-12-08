@@ -73,7 +73,13 @@ type CreateCampaign struct {
 	PlayletPath string `json:"playlet_path,omitempty"`
 	// PlayletAppUserID 小程序对应的userId
 	PlayletAppUserID string `json:"playlet_app_user_id,omitempty"`
-	// OptimizeObjective 优化目标，见枚举说明。0-点击量 是合法值，必须显式传
+	// OptimizeObjective 优化目标。0-点击量 是合法值，必须显式传
+	// 【产品种草】0-点击量、1-互动量、18-站外转化量、30-种草人群规模、31-深度种草人群规模、51-点击份额（SOC）
+	// 【客资收集】3-表单提交量、5-私信进线量、13-私信开口量、50-私信留资量、78-线索流资量
+	// 【应用唤起】0-点击量、35-APP打开、36-APP进店、37-APP互动、38-APP支付、40-金融行业关键行为、43-笔记唤端组件点击
+	// 【应用下载】60-APP下载按钮点击、61-APP激活、62-APP注册、63-APP关键行为、64-APP付费、69-APP预约下载按钮点击、72-APP预约下载
+	// 【小程序推广】65-小程序打开、67-小程序支付订单数、68-小程序ROI、73-微信小游戏打开、74-微信小游戏激活、75-微信小游戏订单支付数
+	// 【种草直达】点击归因：19-组件点击、21-店铺成交；阅读归因：44-店铺访问、45-店铺成交、47-店铺成交ROI、92-单品成交
 	OptimizeObjective *int `json:"optimize_objective,omitempty"`
 	// DeepOptimizeObjective 深度优化目标，不需要时传-1
 	DeepOptimizeObjective int `json:"deep_optimize_objective,omitempty"`
@@ -127,7 +133,11 @@ type CreateCampaign struct {
 	AppUniqueID uint64 `json:"app_unique_id,omitempty"`
 	// AppID 应用id
 	AppID string `json:"app_id,omitempty"`
+	// RealtimeFeedFlag 搜索意图人群追投，1-开启，0-关闭，默认0（文档 4877，2026-11-04 新增）
+	RealtimeFeedFlag *int `json:"realtime_feed_flag,omitempty"`
 	// AgreedRedStarFee 小红星服务费：0-不同意、1-同意（文档 4877，2026-08-06 新增 / 09-01 变更）。
+	// ⚠️ 文档表格把它列在创意层（GetCreativityInfo），见 CreateCreativity.AgreedRedStarFee；
+	// 计划层这个字段文档里没有，保留只为兼容已有调用方，上游未必认。
 	// 不同意则不进行阿里数据回传。不传时聚光按垂类兜底：产品种草(marketing_target=4) 默认「同意」，
 	// 种草直达/UD(13/23/25) 不支持配置恒为「不同意」，其余垂类默认「不同意」。
 	// 想显式表达「不同意」必须传 &0——这正是它用指针的原因。
@@ -267,6 +277,10 @@ type CreateCreativity struct {
 	AndroidDownloadLink string `json:"android_download_link,omitempty"`
 	// MessageTimePeriod 私信表单同投-接线时段(24bit格式)
 	MessageTimePeriod string `json:"message_time_period,omitempty"`
+	// AgreedRedStarFee 小红星服务费：0-不同意、1-同意（文档 4877 列在创意层）。
+	// 不同意则不进行阿里数据回传。不传时：产品种草(marketing_target=4) 默认「同意」，
+	// 种草直达/UD(13/23/25) 不支持配置恒为「不同意」，其余垂类默认「不同意」。显式「不同意」传 &0
+	AgreedRedStarFee *int `json:"agreed_red_star_fee,omitempty"`
 }
 
 // CreateResponse 新创编 API Response

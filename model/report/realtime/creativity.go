@@ -21,7 +21,7 @@ type CreativityRequest struct {
 	Sort enum.SortType `json:"sort,omitempty"`
 	// PageNum 页数，默认1
 	PageNum int64 `json:"page_num,omitempty"`
-	// PageSize 页大小，默认20,最大1000
+	// PageSize 页大小，默认20,最大100
 	PageSize int64 `json:"page_size,omitempty"`
 	// PlacementLit 广告类型：1：信息流广告，2：搜索广告，4：全站智投，7：视频流广告
 	PlacementList []int `json:"placement_list,omitempty"`
@@ -35,12 +35,17 @@ type CreativityRequest struct {
 	ConversionType *int `json:"conversion_type,omitempty"`
 	// ProgrammmaticList 创意组合方式，0：自定义创意，1：程序化创意
 	ProgrammaticList []int `json:"programmatic_list,omitempty"`
-	// CreativityAuditStatus 创意审核状态，1：审核拒绝，2：审核中，3：审核通过，4：审核通过（私密）
-	CreativityAuditStatus []int `json:"creativity_audit_status,omitempty"`
+	// CreativityAuditState 创意审核状态，1：审核拒绝，2：审核中，3：审核通过，4：审核通过（私密）
+	// （旧字段 CreativityAuditStatus []int，tag 拼成 creativity_audit_status，上游不认；文档类型是 int）
+	CreativityAuditState int `json:"creativity_audit_state,omitempty"`
 	// Name 搜索创意名称
 	Name string `json:"name,omitempty"`
 	// ID 创意ID
 	ID uint64 `json:"id,omitempty"`
+	// DataCaliber 数据指标归因时间类型 0-计费时间（计划/单元/创意层文档写「点击时间」） 1-转化时间，默认 0
+	DataCaliber *int `json:"data_caliber,omitempty"`
+	// NeedHourlyData 是否拉取小时数据，默认 false；只支持拉取今日数据
+	NeedHourlyData bool `json:"need_hourly_data,omitempty"`
 	// Columns 查询指标（camelCase），为空时本包 api 函数按 report.Columns(gateway) 补全
 	Columns []string `json:"columns,omitempty"`
 }
@@ -63,14 +68,16 @@ type CreativityResponse struct {
 
 // CreativityDTO 创意数据
 type CreativityDTO struct {
-	// BaseCreativtyDTO 创意属性信息
-	BaseCreativtyDTO *BaseCreativityDTO `json:"base_creativty_dto,omitempty"`
+	// BaseCreativityDTO 创意属性信息（旧 tag 拼成 base_creativty_dto，上游回 base_creativity_dto，强类型解析恒为 nil）
+	BaseCreativityDTO *BaseCreativityDTO `json:"base_creativity_dto,omitempty"`
 	// BaseUnitDTO 单元属性信息
 	BaseUnitDTO *BaseUnitDTO `json:"base_unit_dto,omitempty"`
 	// BaseCampaignDTO 计划属性信息
 	BaseCampaignDTO *BaseCampaignDTO `json:"base_campaign_dto,omitempty"`
 	// Data 数据指标
 	Data *report.DataReportDTO `json:"data,omitempty"`
+	// HourlyData 小时数据（请求 need_hourly_data=true 时返回，只支持今日）
+	HourlyData []report.DataReportDTO `json:"hourly_data,omitempty"`
 }
 
 // BaseCreativityDTO 创意属性信息
@@ -83,8 +90,8 @@ type BaseCreativityDTO struct {
 	CreativityFilterState int `json:"creativity_filter_state"`
 	// CreativityCreateTime 创意创建时间：格式 yyyy-MM-dd HH:mm:ss
 	CreativityCreateTime string `json:"creativity_create_time,omitempty"`
-	// CreativityEnable 创意启停状态：0：暂停，1：开启
-	CreativeEnable int `json:"creative_enable"`
+	// CreativityEnable 创意启停状态：0：暂停，1：开启（旧字段 CreativeEnable，tag 拼成 creative_enable，这列一直是 0）
+	CreativityEnable int `json:"creativity_enable"`
 	// AuditStatus 审核状态1：审核拒绝，2：审核中，3：审核通过，4：审核通过（私密)
 	AuditStatus int `json:"audit_status"`
 	// UnitID 单元id

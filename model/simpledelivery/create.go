@@ -9,7 +9,7 @@ import (
 //
 // ⚠️ 上游只放开这四种营销诉求：16-应用唤起、20-应用下载、21-小程序推广、30-端原生。
 // 客资收集(9)、产品种草(4)、商品销量(3) 等一律建不了——不是参数没填对，是接口不收，
-// 这些诉求只能走标准投的新建口(newcreate)。（文档 6045，2026-09-01 版）
+// 这些诉求只能走标准投的新建口(newcreate)。（文档 4776，2026-12-02 版）
 type CreateRequest struct {
 	// AdvertiserID 广告主ID
 	AdvertiserID uint64 `json:"advertiser_id,omitempty"`
@@ -46,11 +46,11 @@ type UbeSemiBaseConfigDTO struct {
 	DeeplinkID uint64 `json:"deeplink_id,omitempty"`
 	// UniversalLinkID Universal Link 直达链接 id
 	UniversalLinkID uint64 `json:"universal_link_id,omitempty"`
-	// OptimizeObjective 优化目标，取值随营销诉求而定：
+	// OptimizeObjective 优化目标，取值随营销诉求而定（文档 4776，2026-12-02 新增 48/49/58/67/115）：
 	// 【应用唤起】35-APP打开、36-APP进店、37-APP互动、38-APP支付、43-笔记唤端组件点击
-	// 【应用下载】61-APP激活、62-APP注册、64-APP付费
-	// 【小程序推广】74-微信小游戏激活、75-微信小游戏订单支付数
-	// 【端原生】111-端原生付费、112-端原生ROI
+	// 【应用下载】48-一日ROI（APP下载24h内付费ROI）、58-APP唤端、61-APP激活、62-APP注册、64-APP付费
+	// 【小程序推广】49-一日ROI（微信小程序24h内付费ROI）、67-小程序支付订单数、74-微信小游戏激活、75-微信小游戏订单支付数
+	// 【端原生】111-端原生付费、112-端原生ROI、115-端原生广告收益ROI
 	OptimizeObjective int `json:"optimize_objective,omitempty"`
 	// DeepOptimizeObjective 深度优化目标，不需要时传-1
 	DeepOptimizeObjective int `json:"deep_optimize_objective,omitempty"`
@@ -74,6 +74,10 @@ type UbeSemiBaseConfigDTO struct {
 	DetectURLLink string `json:"detect_url_link,omitempty"`
 	// ConstraintValue 出价，范围在10-499999之间，单位分
 	ConstraintValue int64 `json:"constraint_value,omitempty"`
+	// RoiValue 高精度 ROI 值（2026-10-14 新增），数值为 ROI * 1,000,000，
+	// 例如 ROI 为 0.501（50.1%）传 501000；范围 1000～100000000。
+	// 仅支持 48-APP下载24h内付费ROI、49-微信小程序24h内付费ROI 两个优化目标
+	RoiValue int64 `json:"roi_value,omitempty"`
 	// PhraseMatchTypeUpgrade 关键词匹配方式升级开关，0-关闭、1-开启，默认-1
 	PhraseMatchTypeUpgrade *int `json:"phrase_match_type_upgrade,omitempty"`
 	// KeywordWithBid 关键词出价信息
@@ -178,6 +182,8 @@ type UbeWhiteBoxDTO struct {
 	NoteUniversalLinkID uint64 `json:"note_universal_link_id,omitempty"`
 	// NoteMiniProgramID 微信小程序ID，投放载体为微信小程序时必传
 	NoteMiniProgramID string `json:"note_mini_program_id,omitempty"`
+	// ClickURLs 点击监测链接（2026-11-10 新增，支持自选笔记批量修改监测链接）
+	ClickURLs []string `json:"click_urls,omitempty"`
 }
 
 // CreateResponse 新建简单投 API Response

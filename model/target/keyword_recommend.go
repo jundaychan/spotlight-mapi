@@ -32,5 +32,5 @@ type KeywordRecommend struct {
 	// RecommendReason 搜索词
 	RecommendReason string `json:"recommend_reason,omitempty"`
 	// CoverNum 覆盖人数
-	CoverNum int64 `json:"cover_num,omitempty"`
+	CoverNum int64 `json:"cover_num"`
 }

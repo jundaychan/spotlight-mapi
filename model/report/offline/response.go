@@ -15,6 +15,8 @@ type Response struct {
 type ReportList struct {
 	List       []Report `json:"data_list,omitempty"`
 	TotalCount int64    `json:"total_count"`
+	// AggregationData 汇总数据（通常只有 data_map）
+	AggregationData *Report `json:"aggregation_data,omitempty"`
 }
 
 // Report 离线数据报表
@@ -64,6 +66,16 @@ type Dimension struct {
 	LiveRedID string `json:"live_red_id,omitempty"`
 	// KeywordID 关键词id
 	KeywordID uint64 `json:"keyword_id"`
+	// MarketingTargetName 营销诉求名称（文档响应示例里有）
+	MarketingTargetName string `json:"marketing_target_name,omitempty"`
+	// CountryName 国家；细分条件选择国家才有
+	CountryName string `json:"country_name,omitempty"`
+	// Province 省份；细分条件选择省份才有
+	Province string `json:"province,omitempty"`
+	// City 城市；细分条件选择城市才有
+	City string `json:"city,omitempty"`
+	// AigcType AI 智能笔记；账户层细分条件选择 aigcType 才有（文档字段名就是驼峰 aigcType）
+	AigcType string `json:"aigcType,omitempty"`
 }
 
 // UnmarshalJSON 必须自己实现：本结构体匿名内嵌了 report.DataReportDTO，

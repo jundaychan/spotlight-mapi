@@ -7,7 +7,12 @@ package report
 // 2026-09-20 起离线/实时报表支持 columns 按需查询，10-01 之后不传只回基础指标——
 // 线索、私信、互动这些列会整列变 0 且不报错。列名大小写敏感（reservePV 不是 reservePv），
 // 传了任何一个该层不认的列整个请求 10002 失败，所以按层分开列、只收实测通过的。
-// DataReportDTO 里有、这里没有的字段 = 该层上游不支持（平铺报文里也没有，本来就是 0）。
+// DataReportDTO 里在 2026-09-24 实测时就有、这里却没有的字段 = 该层上游不支持（平铺报文里也没有，本来就是 0）。
+//
+// 2026-12 对照 2026-11-27 指标字典与各层文档没有改这张表：文档的字段表和实测互相对不上——
+// 文档列了的 phoneCallCnt / externalLeads 等实测时没进离线层的表，文档没列的 addCartPrice /
+// clkLiveRoomRoi 等实测能查。DataReportDTO 新增的那批指标（视频播放、APP 下载/激活、小程序、
+// 站外店铺/单品成交等）未经实测，只能由调用方显式放进 columns，实测通过后再收进来。
 var reportColumns = map[string][]string{
 	"/jg/data/report/offline/account": {
 		"fee", "impression", "click", "ctr", "acp", "cpm", "like", "comment", "collect", "follow", "share",

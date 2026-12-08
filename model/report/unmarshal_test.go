@@ -99,3 +99,18 @@ func TestDataMapFillsMissingFlatFields(t *testing.T) {
 		t.Errorf("fee=%v msg_leads_num=%v clk_live_5s_entry_pv=%v, want 53.26/3/7", d.Fee, d.MsgLeadsNum, d.ClkLive5sEntryPv)
 	}
 }
+
+// TestDataMapKeptRaw 字典新增指标落到类型化字段；结构体里没有的指标从 DataMap 取原值。
+func TestDataMapKeptRaw(t *testing.T) {
+	raw := `{"fee":"1","identity_certi_cnt":"2","data_map":{"videoPlay5sCnt":"5","jdBrandActiveUserNum30d":"8","outClickSellerAddCvr7dNew":"12.5%"}}`
+	var d DataReportDTO
+	if err := json.Unmarshal([]byte(raw), &d); err != nil {
+		t.Fatal(err)
+	}
+	if d.VideoPlay5sCnt != 5 || d.IdentityCertCnt != 2 || d.OutClickSellerAddCvr7dNew != 0.125 {
+		t.Errorf("video_play_5s_cnt=%v identity_certi_cnt=%v cvr=%v", d.VideoPlay5sCnt, d.IdentityCertCnt, d.OutClickSellerAddCvr7dNew)
+	}
+	if string(d.DataMap["jdBrandActiveUserNum30d"]) != `"8"` {
+		t.Errorf("DataMap 没保留原值: %v", d.DataMap)
+	}
+}

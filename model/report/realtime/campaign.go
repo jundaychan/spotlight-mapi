@@ -21,10 +21,11 @@ type CampaignRequest struct {
 	Sort enum.SortType `json:"sort,omitempty"`
 	// PageNum 页数，默认1
 	PageNum int64 `json:"page_num,omitempty"`
-	// PageSize 页大小，默认20,最大1000
+	// PageSize 页大小，默认20,最大100
 	PageSize int64 `json:"page_size,omitempty"`
-	// MarketTargetingList 营销诉求筛选，3：商品销量_日常推广告，4：产品种草，8：直播推广_日常推广，9：客资收集，10：抢占赛道，14：直播推广_直播预热，15：商品销量_店铺拉新
-	MarketTargetingList []int `json:"market_targeting_list,omitempty"`
+	// MarketingTargetList 营销目标过滤条件：3：商品推广_日常推广，4：产品种草，8：直播推广_日常推广，9：客资收集，10：抢占赛道，13：种草直达，14：直播推广_直播预告，15：商品推广_店铺拉新，16：应用推广_应用唤起，17：外溢种草，20：应用下载，21：应用推广-小程序推广，23：引流电商-种草直达
+	// （旧 tag 拼成 market_targeting_list，上游不认，这个筛选从未生效）
+	MarketingTargetList []int `json:"marketing_target_list,omitempty"`
 	// CampaignFilterState 计划状态过滤，1：有效，2：暂停，4：计划预算不足，7：账户日预算不足，5：现金余额不足，8：处于暂停时段，3：已删除，6：所有未删除状态
 	CampaignFilterState int `json:"campaign_filter_state,omitempty"`
 	// CampaignCreateBeginTime 计划创建时间范围的开始
@@ -47,12 +48,17 @@ type CampaignRequest struct {
 	PromotionTargetList []int `json:"promotion_target_list,omitempty"`
 	// CombineAuditStatus 创意审核状态，1：审核拒绝，2：审核中，3：审核通过，4：审核通过（私密）
 	CombineAuditStatus int `json:"combine_audit_status,omitempty"`
-	// MigrateStatusList 计划迁移状态，0：非迁移计划，2：迁移计划
-	MigrateStatusList []int `json:"migrate_status_list,omitempty"`
+	// MigrationStatusList 计划迁移状态，0：非迁移计划，2：迁移计划（专业号平台的计划迁移至聚光）
+	// （旧 tag 拼成 migrate_status_list，上游不认）
+	MigrationStatusList []int `json:"migration_status_list,omitempty"`
 	// Name 搜索计划名称
 	Name string `json:"name,omitempty"`
 	// ID 搜索计划id
 	ID uint64 `json:"id,omitempty"`
+	// DataCaliber 数据指标归因时间类型 0-计费时间（计划/单元/创意层文档写「点击时间」） 1-转化时间，默认 0
+	DataCaliber *int `json:"data_caliber,omitempty"`
+	// NeedHourlyData 是否拉取小时数据，默认 false；只支持拉取今日数据
+	NeedHourlyData bool `json:"need_hourly_data,omitempty"`
 	// Columns 查询指标（camelCase），为空时本包 api 函数按 report.Columns(gateway) 补全
 	Columns []string `json:"columns,omitempty"`
 }
@@ -79,6 +85,8 @@ type CampaignDTO struct {
 	Data *report.DataReportDTO `json:"data,omitempty"`
 	// BaseCampaignDTO 计划属性信息
 	BaseCampaignDTO *BaseCampaignDTO `json:"base_campaign_dto,omitempty"`
+	// HourlyData 小时数据（请求 need_hourly_data=true 时返回，只支持今日）
+	HourlyData []report.DataReportDTO `json:"hourly_data,omitempty"`
 }
 
 // BaseCampaignDTO 计划属性信息
@@ -91,8 +99,8 @@ type BaseCampaignDTO struct {
 	CampaignFilterState int `json:"campaign_filter_state"`
 	// CampaignCreateTime 计划创建时间: 格式yyyy-MM-dd HH:mm:ss
 	CampaignCreateTime string `json:"campaign_create_time,omitempty"`
-	// CampaignEnabled 计划启停状态：0：暂停，1：开启
-	CampaignEnabled int `json:"campaign_enabled"`
+	// CampaignEnable 计划启停状态：0：暂停，1：开启（旧 tag 拼成 campaign_enabled，这列一直是 0）
+	CampaignEnable int `json:"campaign_enable"`
 	// MarketingTarget 营销诉求:3：商品销量_日常推广，4：产品种草，8：直播推广_日常推广，9：客资收集，10：抢占赛道，14：直播推广_直播预热，15：商品销量_店铺拉新
 	MarketingTarget int `json:"marketing_target"`
 	// Placement 广告类型:1：信息流，2：搜索，4：全站智投，7：视频内流
@@ -103,8 +111,11 @@ type BaseCampaignDTO struct {
 	PromotionTarget int `json:"promotion_target"`
 	// BiddingStrategy 出价方式：2：手动出价3：自动出价
 	BiddingStrategy int `json:"bidding_strategy"`
-	// ConstraitType 成本控制方式: -1: 无，101: 自动控制，0: 点击成本控制，1: 互动成本控制，3: 表单提交成本控制，5: 私信咨询成本控制，11: 访客成本控制，13: 私信开口成本控制，14: 有效观播成本控制，17: ROI控制，23: 预热成本控制，50: 私信留资成本控制
-	ConstraitType int `json:"constrait_type"`
+	// ConstraintType 成本控制方式: -1: 无，101: 自动控制，0: 点击成本控制，1: 互动成本控制，3: 表单提交成本控制，5: 私信咨询成本控制，11: 访客成本控制，13: 私信开口成本控制，14: 有效观播成本控制，17: ROI控制，23: 预热成本控制，50: 私信留资成本控制
+	// （旧 tag 拼成 constrait_type，这列一直是 0）
+	ConstraintType int `json:"constraint_type"`
+	// ConstraintValue 成本控制值
+	ConstraintValue int64 `json:"constraint_value"`
 	// LimitDayBudget 预算类型: 预算类型：0：不限预算，1：指定预算
 	LimitDayBudget int `json:"limit_day_budget"`
 	// OriginCampaignDayBudget 计划日预算
@@ -121,8 +132,8 @@ type BaseCampaignDTO struct {
 	ExpireTime string `json:"expire_time,omitempty"`
 	// TimePeriod 时段: 默认168个1：表示一周每个小时用0和1表示，0表示不投，1表示投放，示例中表示1点不投，其他时间投
 	TimePeriod string `json:"time_period,omitempty"`
-	// TimePeroidType 推广时段类型, 0: 全时段，1:自定义时间段
-	TimePeroidType int `json:"time_peroid_type"`
+	// TimePeriodType 推广时段类型, 0: 全时段，1:自定义时间段（旧 tag 拼成 time_peroid_type，这列一直是 0）
+	TimePeriodType int `json:"time_period_type"`
 	// BuildType 搭建方式，0：标准搭建，1：省心智投
 	BuildType int `json:"build_type"`
 	// FeedFlag 是否搜索追投信息流：0: 否，1：是

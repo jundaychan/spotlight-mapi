@@ -28,25 +28,40 @@ type UpdateRequest struct {
 	// 1: 搜索，2: 互动，3: 阅读
 	KeywordTargetAction []enum.KeywordTargetAction `json:"keyword_target_action,omitempty"`
 	// BusinessTreeName 推广业务信息示例：生活服务>婚纱摄影;美妆个护;母婴>母婴食品>奶粉具体参看/api/open/jg/keyword/industry/taxonomy接口返回词。
+	// 不能跨一级行业
 	BusinessTreeName string `json:"business_tree_name,omitempty"`
 	// SpuNoteInfo spu&笔记标的信息推广目标是种草人群规模、深度种草人群规模下必传。spu只能一个，至少绑定5篇笔记，最多50(api限制)只能选择合作笔记与我的笔记，笔记违规不能选，spu审核不通过也可以选，选择的笔记一定是绑定在该spu上。
+	// 不支持修改
 	SpuNoteInfo []SpuNoteConfig `json:"spu_note_info,omitempty"`
 	// KeywordWithBid 关键词，通过(关键词词包)/api/open/jg/keyword/word/bag/list (智能推词、行业推词、以词推词)/api/open/jg/keyword/common/recommend 接口获取搜索推广-标准投放下必传
 	KeywordWithBid []KeywordWithBid `json:"keyword_with_bid,omitempty"`
 	// SubstitutedUserID 代投账号b的userId，代投笔记与其他笔记互斥,，需要校验是否有代投账号权限
+	// 不支持修改
 	SubstitutedUserID string `json:"substituted_user_id,omitempty"`
 	// KeywordGenType 单元选词方式：
 	// -1:无意义默认值 0:手动选词 1:智能拓词 2:手动+智能
 	// 关键词定向且在白名单中才支持
 	KeywordGenType *int `json:"keyword_gen_type,omitempty"`
 	// PageID 落地页ID，聚光落地页下必填
+	// 客资收集下支持，取/api/open/jg/landing_page/list_landing_page接口object_id字段；标的是笔记、优化目标是表单提交时可以修改page_id
 	PageID string `json:"page_id,omitempty"`
 	// LandingPageURL 落地页Url，自研落地页下必填
+	// 客资收集下支持，不支持修改
 	LandingPageURL string `json:"landing_page_url,omitempty"`
 	// UnitExternalPageURL 外链Url，标的是外链落地页时必填
+	// 客资收集下支持，不支持修改
 	UnitExternalPageURL string `json:"unit_external_page_url,omitempty"`
 	// UnitLandingPageDesc 落地页表单描述
-	UnitLandingPageDesc string `json:"unit_landing_page_desc,omitempty"`
+	// 客资收集下支持，不支持修改
+	UnitLandingPageDesc []string `json:"unit_landing_page_desc,omitempty"`
+	// TargetTemplateID 定向包ID
+	TargetTemplateID uint64 `json:"target_template_id,omitempty"`
+	// AigcNoteBlackRec aigc 智能笔记
+	// 可选值 1-「新开启」或「关闭后又开启」、2-「开启后又关闭」
+	// 满足以下条件可传值：1、账号命中白名单 2、非产品种草 3、投放位置为搜索或全站 4、推广目标为笔记或笔直同推
+	AigcNoteBlackRec int `json:"aigc_note_black_rec,omitempty"`
+	// SearchBidRatio 搜索出价系数(应用推广全站智投)，范围为1.0-10.0，最多保留1位小数
+	SearchBidRatio float64 `json:"search_bid_ratio,omitempty"`
 }
 
 // Encode implements PostRequest interface

@@ -24,7 +24,7 @@ type Request struct {
 	Sort enum.SortType `json:"sort,omitempty"`
 	// PageNum 页数，默认1
 	PageNum int64 `json:"page_num,omitempty"`
-	// PageSize 页大小，默认20,最大1000
+	// PageSize 页大小，默认20,最大500
 	PageSize int64 `json:"page_size,omitempty"`
 	// MarketingStrategy 营销诉求过滤条件：
 	// 3：商品销售日常推广
@@ -75,7 +75,17 @@ type Request struct {
 	// BuildType 搭建方式过滤条件
 	// 0：标准搭建
 	// 1：省心智投
+	// 单元层文档已标「字段已下线」，改用 DeliveryMode
 	BuildType []int `json:"build_type,omitempty"`
+	// DeliveryMode 投放模式（文档账户/计划层叫「搭建方式」）过滤条件，账户/计划/单元/创意/关键词层通用
+	// 0：手动投放
+	// 1：自动投放
+	DeliveryMode []int `json:"delivery_mode,omitempty"`
+	// DataCaliber 数据指标归因时间类型，0 有语义所以用指针：
+	// 0-计费时间（计划/单元/创意/关键词层文档写「点击时间」） 1-转化时间
+	DataCaliber *int `json:"data_caliber,omitempty"`
+	// NoteUserID 笔记作者ID，仅创意层级离线报表
+	NoteUserID string `json:"note_user_id,omitempty"`
 	// SplitColumns 细分条件(相当于group by)
 	// marketingTarget：营销诉求
 	// buildType：搭建方式
@@ -88,6 +98,13 @@ type Request struct {
 	// pageId：落地页
 	// liveRedId：直播间笔记
 	// keyword：关键词
+	// deliveryMode：投放模式
+	// countryName / province / city：国家 / 省份 / 城市
+	// gender / age / device：性别 / 年龄 / 平台
+	// targetDetail：精准定向
+	// searchFeedType：搜索人群追投
+	// aigcType：AI 智能笔记（账户层）
+	// 各层支持的取值不同，以对应报表文档为准
 	SplitColumns []string `json:"split_columns,omitempty"`
 	// Programmatic 创意组合方式过滤条件
 	// 0：自定义创意
@@ -103,6 +120,7 @@ type Request struct {
 	// 15-商品推广_店铺拉新
 	// 16-应用推广_应用唤起
 	// 17-外溢种草
+	// 13-种草直达 20-应用下载 21-应用推广-小程序推广 23-引流电商-种草直达
 	MarketingTarget []int `json:"marketing_target,omitempty"`
 	// Filters 通用筛选条件(乘风用)。如按投放方式 deliveryMode(自定义:0/托管:1)筛选：
 	// {Column:"deliveryMode", Operator:"in", Values:[]int{1}}
@@ -116,11 +134,15 @@ type Request struct {
 	CreationType []int `json:"creation_type,omitempty"`
 }
 
-// FilterClause 通用筛选子句，对应乘风报表 filters:[{column,operator,values}]。
+// FilterClause 通用筛选子句，对应 filters:[{column,operator,values}]。
+//
+// 聚光计划/单元/创意/关键词离线报表文档的 filters：column 可选 campaignId / unitId / fee /
+// impression / click / interaction，operator 可选 > / < / in，values 文档类型为 string[]。
+// 本字段沿用 []int（乘风按 deliveryMode 筛选在用），按 ID / 金额筛选时数值照样能发。
 type FilterClause struct {
-	// Column 筛选列，如 deliveryMode / campaignPlacement / marketingTarget
+	// Column 筛选列，如 deliveryMode / campaignId / unitId / fee / impression / click / interaction
 	Column string `json:"column"`
-	// Operator 操作符，目前支持 in
+	// Operator 操作符：> 大于 / < 小于 / in 等于
 	Operator string `json:"operator,omitempty"`
 	// Values 取值
 	Values []int `json:"values,omitempty"`

@@ -14,6 +14,10 @@ type Unit struct {
 	Name string `json:"name,omitempty"`
 	// Enable 投放状态：0：暂停1：投放中
 	Enable int `json:"enable"`
+	// UnitFilterState 单元状态
+	// 1-已删除 2-未开始 3-已结束 4-暂停 5-处于暂停时段 6-已被计划暂停 7-现金余额不足 8-计划预算不足
+	// 9-所有未删除状态 10-有效 11-账户日预算不足 12-广告组预算不足 13-广告组暂停
+	UnitFilterState int `json:"unit_filter_state"`
 	// EventBid 出价,单位(分)
 	EventBid int64 `json:"event_bid"`
 	// TargetType 定向类型1-通投,2-智能定向,3-高级定向
@@ -42,8 +46,8 @@ type Unit struct {
 	ProportionGoal float64 `json:"proportion_goal"`
 	// BusinessTreeName 推广业务信息示例：生活服务>婚纱摄影;美妆个护;母婴>母婴食品>奶粉
 	BusinessTreeName string `json:"business_tree_name,omitempty"`
-	// UnitLandingPageSpec 落地页表单描述
-	UnitLandingPageSpec []string `json:"unit_landing_page_spec,omitempty"`
+	// UnitLandingPageDesc 落地页表单描述
+	UnitLandingPageDesc []string `json:"unit_landing_page_desc,omitempty"`
 	// KeywordTargetPeriod 关键词定向行为周期，单位天，枚举包括 3，7，15，30
 	KeywordTargetPeriod int `json:"keyword_target_period"`
 	// KeywordTargetAction 关键词定向行为1:搜索,2:互动,3:阅读
@@ -62,8 +66,17 @@ type Unit struct {
 	TargetConfig *TargetConfig `json:"target_config,omitempty"`
 	// KeywordGenType 单元选词方式： -1:无意义默认值 0:手动选词 1:智能拓词 2:手动+智能
 	KeywordGenType enum.KeywordGenType `json:"keyword_gen_type"`
-	// KeywordWithBid 选词出价
-	KeywordWithBid []KeywordWithBid `json:"keyword_with_bid,omitempty"`
+	// KeywordWithBid 关键词出价
+	// 注意：响应字段名是复数 keyword_with_bids，编辑/创建单元请求里是单数 keyword_with_bid
+	KeywordWithBid []KeywordWithBid `json:"keyword_with_bids,omitempty"`
+	// NotAvailableStatus 不可用状态： 0:单元下创意不为空 1:单元下创意为空
+	NotAvailableStatus int `json:"not_available_status"`
+	// AigcNoteBlackRec aigc 智能笔记 0-关闭、1-开启
+	AigcNoteBlackRec int `json:"aigc_note_black_rec"`
+	// CreationType 创建类型 0-标准投，1-简单投，2-留资快投，3-R2，4-简单投半自动
+	CreationType int `json:"creation_type"`
+	// SearchBidRatio 搜索出价系数(应用推广全站智投)，范围为1.0-10.0，最多保留1位小数
+	SearchBidRatio float64 `json:"search_bid_ratio"`
 }
 
 // ItemNoteConfig 单元标的信息
@@ -84,9 +97,11 @@ type SpuNoteConfig struct {
 
 // KeywordWithBid 选词出价
 type KeywordWithBid struct {
+	// KeywordID 关键词ID（仅单元列表响应返回）
+	KeywordID uint64 `json:"keyword_id,omitempty"`
 	// Keyword 关键词
 	Keyword string `json:"keyword,omitempty"`
-	// Bid 关键词出价
+	// Bid 关键词出价，单位分；编辑单元时手动出价在0.3-10元之间，自动出价时为0
 	Bid int64 `json:"bid,omitempty"`
 	// KeywordSource 关键词来源
 	// 2：旧通道来源
@@ -117,7 +132,9 @@ type KeywordWithBid struct {
 	// 0:精确匹配
 	// 1:短语匹配
 	// 2:智能匹配
+	// 3:精确包含（仅单元列表响应可能出现）
+	// 编辑单元时只能传 0 精确匹配 / 1 短语匹配，其它值会报错
 	PhraseMatchType *enum.PhraseMatchType `json:"phrase_match_type,omitempty"`
-	// FeedBid 搜索追投出价
+	// FeedBid 搜索追投出价，单位分；开启搜索追投时必填，0.3-10元
 	FeedBid int64 `json:"feed_bid,omitempty"`
 }

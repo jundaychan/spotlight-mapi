@@ -94,13 +94,13 @@
 - 素材管理
   - 直达链接编辑：directlink.Update（/jg/direct-link/update）
   - 落地资产：asset.MobileAppList / WechatMiniAppList / RedbookMiniAppList / IndustryItemList
-  - 素材发布与评论：material.Publish / CreativeInfo / GetComments / DeleteComment
+  - 素材发布与评论：material.Publish / Upload / SaveSync / CreativeInfo / GetComments / DeleteComment
   - 剧集：series.Create / Update / List（/jg/data/episodes/*）
 - 数据报表
   - 离线补充：reportoffline2.SPU / Note / SearchWord
-  - 实时补充：reportrealtime2.Target（定向层级）
+  - 实时补充：reportrealtime2.Target（定向层级）/ CampaignGroup（广告组层级）
   - 人群包报表：crowdreport.CrowdReport / CrowdReportV2
-  - AI 智能笔记详情：ainote.Detail
+  - AI 智能笔记：ainote.Detail / UnitRecommend（可开启的潜力单元）
   - 简单投报表：simpledelivery.{Target,Note,Campaign}Report / {Target,Note,Campaign,Keyword}Realtime
-- 账户服务（财务）：finance.Transfer / TransferResult / FundFlow / CampaignFlow / AccountFlow / DailyBudgetBalance / UpdateDailyBudget / AgentSubAccountList / AgentBalance
+- 账户服务（财务）：finance.Transfer / TransferResult / FundFlow / CampaignFlow / AccountFlow / DailyBudgetBalance / UpdateDailyBudget / SubAccountList / AgentSubAccountList / AgentBalance
 - 工具：history.List（历史操作记录，/jg/history/list）

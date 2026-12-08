@@ -9,9 +9,9 @@ import (
 type StatusUpdateRequest struct {
 	// AdvertiserID 广告主ID
 	AdvertiserID uint64 `json:"advertiser_id,omitempty"`
-	// CreativityIDs 创意ID, 上限20个
+	// CreativityIDs 创意ID列表, 上限20个
 	CreativityIDs []uint64 `json:"creativity_ids,omitempty"`
-	// ActionType 操作类型	必填1-开启2-暂停3-删除
+	// ActionType 操作类型	必填1-开启；2-暂停；3-删除
 	ActionType int `json:"action_type,omitempty"`
 }
 

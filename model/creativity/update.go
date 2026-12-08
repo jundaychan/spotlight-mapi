@@ -17,10 +17,10 @@ type UpdateRequest struct {
 	ClickURLs []string `json:"click_urls,omitempty"`
 	// ExpoURLs 曝光链接，唤端场景不传
 	ExpoURLs []string `json:"expo_urls,omitempty"`
-	// MaskPerfer 是否开启封面优选。默认0，开启传1
-	MaskPerfer *bool `json:"mask_perfer,omitempty"`
-	// TitleMaskPerfer 是否开启标题优选，默认0，开启传1
-	TitleMaskPerfer *bool `json:"title_mask_perfer,omitempty"`
+	// MaskPerfer 是否开启封面优选 0-关闭、1-开启
+	MaskPerfer *int `json:"mask_perfer,omitempty"`
+	// TitleMaskPerfer 是否开启标题优选 0-关闭、1-开启
+	TitleMaskPerfer *int `json:"title_mask_perfer,omitempty"`
 	// JumpURL 落地页/外链url
 	JumpURL string `json:"jump_url,omitempty"`
 	// BarContent 按钮文案内容，包括：
@@ -33,7 +33,8 @@ type UpdateRequest struct {
 	ItemID string `json:"item_id,omitempty"`
 	// H5Infos 前链h5信息
 	H5Infos interface{} `json:"h5_infos,omitempty"`
-	// ConversionComponentTypes 组件位置，0：默认位置，1：置顶评论
+	// ConversionComponentTypes 转化组件类型/组件位置，0：默认位置（营销组件），1：置顶评论（评论区组件）
+	// 文档参数表写作 conversion_component_type，请求样例与创建/查询接口均为 conversion_component_types
 	// 两者可以同时选择，默认位置具体为：
 	// 落地页组件的是图片底表，
 	// 私信组件的是互动胶囊，
@@ -43,6 +44,8 @@ type UpdateRequest struct {
 	// Comment 置顶评论文案
 	// 当conversion_component_types包含置顶评论时，评论文案
 	Comment string `json:"comment,omitempty"`
+	// CommentUserList 用户自定义置顶评论文案，如果包含多个，需要默认第一个与上面字段comment相同
+	CommentUserList []string `json:"comment_user_list,omitempty"`
 	// H5MaterialInfo 程序化创意素材
 	H5MaterialInfo interface{} `json:"h5_material_info,omitempty"`
 	// PoiID poiId
@@ -59,6 +62,12 @@ type UpdateRequest struct {
 	AppCompIcon string `json:"app_comp_icon,omitempty"`
 	// FallBackJumpURL 唤端下，兜底链接
 	FallBackJumpURL string `json:"fall_back_jump_url,omitempty"`
+	// PrimaryTitle 主标题，11字符以内，不更新不需要传
+	PrimaryTitle string `json:"primary_title,omitempty"`
+	// IosDownloadLink ios兜底下载链接，应用唤起营销诉求创意专属
+	IosDownloadLink string `json:"ios_download_link,omitempty"`
+	// AndroidDownloadLink android兜底下载链接，应用唤起营销诉求创意专属
+	AndroidDownloadLink string `json:"android_download_link,omitempty"`
 }
 
 // Encode implements PostRequest interface

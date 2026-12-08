@@ -25,8 +25,9 @@ type CreateRequest struct {
 	StartTime string `json:"start_time,omitempty"`
 	// ExpireTime 推广结束时间，格式 yyyy-MM-dd
 	ExpireTime string `json:"expire_time,omitempty"`
-	// TimePeroidType 推广时段类型, 0: 全时段，1:自定义时间段
-	TimePeroidType int `json:"time_peroid_type"`
+	// TimePeriodType 推广时段类型, 0: 全时段，1:自定义时间段
+	// （旧版 tag 拼成了 time_peroid_type，上游不认，自定义时段从未生效过）
+	TimePeriodType int `json:"time_period_type"`
 	// TimePeriod 高级设置-自定义时间段（全时段可不传）
 	TimePeriod *TimePeriod `json:"time_period,omitempty"`
 	// BiddingStrategy 出价方式，2: 手动出价，3: 自动出价-成本自动控制，7: 自动出价-成本手动控制
@@ -69,7 +70,7 @@ type CreateRequest struct {
 	PageCategory int `json:"page_category,omitempty"`
 	// SearchFlag 搜索快投
 	// 0：开启后关闭，1：开启
-	SearchFlat *int `json:"search_flag,omitempty"`
+	SearchFlag *int `json:"search_flag,omitempty"`
 	// TargetExtensionSwitch 搜索快投定向拓展
 	TargetExtensionSwitch int `json:"target_extension_switch,omitempty"`
 	// SearchBidRatio 搜索快投-出价系数
@@ -94,8 +95,8 @@ type TimePeriod struct {
 	Tues string `json:"tues,omitempty"`
 	// Wed 	星期三
 	Wed string `json:"wed,omitempty"`
-	// Thu 星期四
-	Thu string `json:"thu,omitempty"`
+	// Thur 星期四（文档字段名是 thur，旧版 tag 写成 thu，周四时段从未生效过）
+	Thur string `json:"thur,omitempty"`
 	// Fri 星期五
 	Fri string `json:"fri,omitempty"`
 	// Sat 星期六

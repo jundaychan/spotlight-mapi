@@ -22,3 +22,19 @@ func TestOfflineReportKeepsDimension(t *testing.T) {
 		t.Errorf("fee=%v", r.Fee.Value())
 	}
 }
+
+// TestOfflineAggregationData 2026-09-20 起离线报表回 aggregation_data（通常只有 data_map）。
+func TestOfflineAggregationData(t *testing.T) {
+	var l ReportList
+	raw := `{"total_count":14,"data_list":[{"time":"2026-09-20","marketing_target":"4","marketing_target_name":"种草",
+		"data_map":{"fee":"12.5"}}],"aggregation_data":{"data_map":{"fee":"208800.32","msgLeadsNum":"3"}}}`
+	if err := json.Unmarshal([]byte(raw), &l); err != nil {
+		t.Fatal(err)
+	}
+	if len(l.List) != 1 || l.List[0].MarketingTargetName != "种草" || l.List[0].Fee.Value() != 12.5 {
+		t.Errorf("data_list: %+v", l.List)
+	}
+	if a := l.AggregationData; a == nil || a.Fee.Value() != 208800.32 || a.MsgLeadsNum.Value() != 3 {
+		t.Errorf("aggregation_data: %+v", a)
+	}
+}

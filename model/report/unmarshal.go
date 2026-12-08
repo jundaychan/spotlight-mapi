@@ -13,11 +13,13 @@ import (
 // （messageConsult / msgLeadsNum）。不做归一，后者除 fee/impression/click 这类单词键外全部解成 0，
 // 且不报错——进线/开口/留资整列静默归零。
 //
-// 键里出现大写字母才走归一路径；纯 snake 报文直接解码，不多花一次 map 往返。
-// 带 data_map 的行（键是 camelCase）必然走归一路径，见下方 data_map 的合并。
+// 键里出现大写字母或带 data_map 才走归一路径；纯 snake 报文直接解码，不多花一次 map 往返。
+// 带 data_map 的行必须走归一路径：它的键虽是 camelCase，但只查基础指标时
+// （fee / impression / click / ctr / acp / cpm）全是小写，旧版按「有没有大写」判断会跳过合并，
+// 文档示例那种只有 data_map 的行展点消全是 0。
 func (d *DataReportDTO) UnmarshalJSON(b []byte) error {
 	type plain DataReportDTO
-	if !bytes.ContainsAny(b, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+	if !bytes.ContainsAny(b, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") && !bytes.Contains(b, []byte(`"data_map"`)) {
 		return json.Unmarshal(b, (*plain)(d))
 	}
 	var raw map[string]json.RawMessage

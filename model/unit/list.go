@@ -25,6 +25,10 @@ type ListRequest struct {
 	Page int `json:"page,omitempty"`
 	// PageSize 请求的每页行数，默认20
 	PageSize int `json:"page_size,omitempty"`
+	// UpdateStartDate 更新单元开始日期，yyyy-MM-dd
+	UpdateStartDate string `json:"update_start_date,omitempty"`
+	// UpdateEndDate 更新单元结束日期，yyyy-MM-dd
+	UpdateEndDate string `json:"update_end_date,omitempty"`
 }
 
 // Encode implement PostRequest interface

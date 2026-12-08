@@ -29,7 +29,7 @@ type KeywordMatchResult struct {
 	// MatchInfos 匹配信息列表
 	MatchInfos []KeywordMatchInfo `json:"match_infos,omitempty"`
 	// MatchDistinctCount 匹配个数
-	MatchDistinctCount int64 `json:"match_distinct_count,omitempty"`
+	MatchDistinctCount int64 `json:"match_distinct_count"`
 }
 
 // KeywordMatchInfo 匹配信息
@@ -37,5 +37,5 @@ type KeywordMatchInfo struct {
 	// Keyword 关键词
 	Keyword string `json:"keyword,omitempty"`
 	// InThesaurus 是否匹配词库
-	InThesaurus bool `json:"in_thesaurus,omitempty"`
+	InThesaurus bool `json:"in_thesaurus"`
 }
